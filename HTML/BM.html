@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bisection Method</title>
+  <link rel="stylesheet" type="text/css" href="../CSS/static/BMstyles.css">
+</head>
+
+
+<body>
+  <header>
+    <h1><a href="../HTML/Home.html">Numerical Methods</a></h1>
+    <nav>
+      <ul>
+        <li><a href="../HTML/Home.html">Home</a></li>
+        <li><a href="../HTML/BM.html" style="text-decoration:underline;">Bisection Method</a></li>
+        <li><a href="../HTML/RFM.html">Regula Falsi Method</a></li> 
+      </ul>
+    </nav>
+  </header>
+  
+
+  <main>
+    <h2>Bisection Method</h2>
+
+        <section class="method-explanation">
+        <h3>The Bisection Method: Theory</h3>
+        <p>
+            also known as the interval halving method, is a root-finding algorithm that uses a bracketing method based on the Intermediate Value Theorem. It guarantees convergence for a continuous function.
+        </p>
+
+        <h4>Core Formula:</h4>
+          <div class="formula-box">
+            <img src="../Images/Bisection Formula.png" alt="Bisection Formula">
+         </div>
+
+        <p>
+            The process is repeated by replacing either XL or XU with XR such that the new interval still brackets the root.
+        </p>
+    </section>
+
+    <p>Enter the function and initial guesses to calculate the root:</p>
+
+    <form id="bisection-form">
+      <label for="function">Function:</label>
+      <input type="text" id="function" name="function" placeholder="cos(x) - 3x^2 + 5" required>
+  
+      <label for="XL">Lower Interval:</label>
+      <input type="text" id="XL" name="XL" step="any" required>
+  
+      <label for="XU">Upper Interval:</label>
+      <input type="text" id="XU" name="XU" step="any" required>
+  
+      <label for="Relative_Error">Relative Error %:</label>
+      <input type="text" id="Relative_Error" name="Relative_Error" step="any" value="1" required>
+  <div>
+      <button type="button" id="calculate-btn">Calculate</button>
+  </div>  
+  </form>
+
+    <table id="results-table">
+      <thead>
+        <tr>
+          <th style="width: 14%">Iteration</th>
+          <th style="width: 14%">XL</th>
+          <th style="width: 14%">XU</th>
+          <th style="width: 14%">XR</th>
+          <th style="width: 14%">f(XL)</th>
+          <th style="width: 14%">f(XR)</th>
+          <th style="width: 14%">𝜀ₐ</th>
+        </tr>
+      </thead>
+      <tbody>
+      </tbody>
+    </table>
+
+    <h3 id="Results"> </h3> 
+  </main>
+
+  <script>
+document.getElementById('calculate-btn').addEventListener('click', () => {
+
+  const fInput = document.getElementById('function').value;
+  let xl = parseFloat(document.getElementById('XL').value);
+  let xu = parseFloat(document.getElementById('XU').value);
+  const tolerance = parseFloat(document.getElementById('Relative_Error').value);
+
+  // Automatically parse and format the input function
+  const sanitizedFunction = fInput
+    .replace(/(\d+)\(/g, "$1*(") // Replace "3(" with "3*("
+    .replace(/\)\(/g, ")*(") // Replace ")(" with ")*("
+    .replace(/\^/g, "**") // Replace "^" with "**" for exponents
+    .replace(/sin/g, "Math.sin")
+    .replace(/cos/g, "Math.cos")
+    .replace(/tan/g, "Math.tan")
+    .replace(/log/g, "Math.log")
+
+  let f;
+  try {
+    f = new Function('x', `return ${sanitizedFunction};`);
+  } catch (error) {
+    alert("Invalid function! Please check your input.");
+    return;
+  }
+
+  if (f(xl) * f(xu) >= 0) {
+    alert("f(xl) and f(xu) must have opposite signs. Please adjust the intervals.");
+    return;
+  }
+
+  const resultsTable = document.getElementById('results-table');
+  
+  const resultsBody = document.querySelector('#results-table tbody');
+  resultsBody.innerHTML = ''; 
+
+  resultsTable.style.display = 'table';
+
+  let xr = (xl + xu) / 2; // Compute first midpoint
+  let prevXr = null, relativeError = null;
+  let iterations = 1;
+
+
+  const initialRow = `<tr>
+    <td>${iterations}</td>
+    <td>${xl.toFixed(4)}</td>
+    <td>${xu.toFixed(4)}</td>
+    <td>${xr.toFixed(4)}</td>
+    <td>${f(xl).toFixed(4)}</td>
+    <td>${f(xr).toFixed(4)}</td>
+    <td>-</td>
+  </tr>`;
+  resultsBody.innerHTML += initialRow;
+
+
+  do {
+
+    const fxr = f(xr);
+    if (f(xl) * fxr < 0) {
+      xu = xr;
+    } else {
+      xl = xr;
+    }
+
+
+    prevXr = xr;
+    xr = (xl + xu) / 2;
+
+    // Calculate relative error
+    relativeError = Math.abs(((xr - prevXr) / xr) * 100);
+
+
+    iterations++;
+    const row = `<tr>
+      <td>${iterations}</td>
+      <td>${xl.toFixed(4)}</td>
+      <td>${xu.toFixed(4)}</td>
+      <td>${xr.toFixed(4)}</td>
+      <td>${f(xl).toFixed(4)}</td>
+      <td>${f(xr).toFixed(4)}</td>
+      <td>${relativeError.toFixed(4)}%</td>
+    </tr>`;
+    resultsBody.innerHTML += row;
+
+  } while (relativeError > tolerance);
+
+  const Results = document.getElementById('Results');
+  Results.style.display = 'block';
+  Results.innerText = `Root is: ${xr.toFixed(4)} with Relative Error of: ${relativeError.toFixed(4)}% `;
+  
+});
+
+
+  </script>
+</body>
+</html>
